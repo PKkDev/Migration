@@ -18,9 +18,7 @@ function LargeText() {
 
   useEffect(() => {
     console.log("debounced:", debounced);
-    if (debounced) {
-      setStoredValue(debounced);
-    }
+    setStoredValue(debounced);
   }, [debounced, setStoredValue]);
 
   return (
