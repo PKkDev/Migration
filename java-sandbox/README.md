@@ -12,6 +12,8 @@
 
 ---
 
+[Общий инженерный трек](../engineering-roadmap.md) связывает обе карты через Enterprise Data Panel. В блоках «Готово, когда» указан минимальный результат занятия. Дополнительные эксперименты можно проходить по мере необходимости.
+
 ## Фаза 1. Базовый переход и фундаментальная теория (Дни 1–14)
 
 ### Неделя 1: Семантика языка и объектная модель
@@ -94,6 +96,13 @@
 - [ ] **День 7: Практикум недели — моделирование домена**
   - **Теория:** `record`, `enum` с полями и методами, `sealed` + pattern matching, `switch`-выражения, `Optional` (когда уместен, когда нет).
   - **Практика:** Мини-модель `Order`, `OrderStatus`, `Money` на records и sealed. Парсер текстовых команд на pattern matching. Покрыть JUnit-тестами.
+  - **Источники** (теория и сравнение с C# собраны в [domain/README.md](01-java-core/src/main/java/com/sandbox/core/domain/README.md)):
+    - [Enum Types, Java Tutorials](https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html) (10 мин)
+    - [Enums, dev.java](https://dev.java/learn/classes-objects/enums/) (10 мин)
+    - [JEP 361: Switch Expressions](https://openjdk.org/jeps/361) (10 мин)
+    - [`Optional`, Java 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html) (10 мин)
+    - [`BigDecimal`, Java 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html) (10 мин)
+    - [Enumeration types, C# (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/enum) (7 мин, для сравнения)
 
 ---
 
@@ -101,30 +110,61 @@
 
 - [ ] **День 8: JVM изнутри — байткод, ClassLoader, JIT, память**
   - **Теория:** От `.java` до байткода и исполнения. ClassLoader, верификация. Интерпретатор и JIT (C1/C2). Области памяти: heap (молодое/старое поколение), metaspace, stack. Сборщики мусора (G1, ZGC) на уровне идеи. Сравнение с CLR.
-  - **Практика:** `javap -c` на простом классе. Запустить с `-Xlog:gc` и увидеть сборки. Посмотреть процесс через `jcmd` и `jconsole`.
+  - **Практика:** Разобрать небольшой метод через `javap -c` и получить одну запись GC с помощью `-Xlog:gc` при контролируемых аллокациях.
+  - **Готово, когда** Можешь сопоставить выражение Java с инструкциями байткода и разобрать одну запись GC.
+  - **Дополнительно** Посмотреть процесс через `jcmd` или JConsole.
+  - **Источники:**
+    - [JVM Specification — структура JVM](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html) — основное чтение.
+    - [Справочник javap](https://docs.oracle.com/en/java/javase/25/docs/specs/man/javap.html) — справочно.
 
 - [ ] **День 9: Внутренности `ArrayList` и `HashMap`**
   - **Теория:** Рост массива в `ArrayList`. `HashMap`: корзины, коллизии, treeify, load factor, resize. Fail-fast итераторы и `ConcurrentModificationException`. Почему `LinkedList` почти всегда проигрывает.
-  - **Практика:** Написать свой упрощённый `ArrayList` и `HashMap` на массивах. Воспроизвести `ConcurrentModificationException` и исправить через `removeIf`.
+  - **Практика:** Реализовать минимальный словарь с корзинами и операциями `put` и `get`. Сопоставить контракт Java Collections с деталями реализации OpenJDK, например treeify и стратегией роста массива.
+  - **Готово, когда** Тест показывает, что два разных ключа с одинаковым хешем доступны после вставки, а повторный `put` обновляет только нужное значение.
+  - **Дополнительно** Реализовать рост массива для упрощённого `ArrayList` или попробовать безопасное удаление через `removeIf` после эксперимента с fail-fast.
+  - **Источники:**
+    - [HashMap](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html) — основное чтение.
+    - [ArrayList](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html) — справочно.
 
 - [ ] **День 10: Stream API против LINQ**
   - **Теория:** Ленивость, промежуточные и терминальные операции. Стрим одноразовый (в отличие от `IEnumerable`). `collect`, `groupingBy`, `partitioningBy`, `toMap`, `flatMap`, `reduce`. Ловушки `parallelStream()`.
-  - **Практика:** Переписать 10 своих LINQ-запросов из C# (GroupBy, Join, OrderBy/ThenBy, Aggregate, Distinct) на Stream API. Поймать `IllegalStateException` при повторном использовании стрима.
+  - **Практика:** Перенести на Stream API три LINQ-запроса: группировку, inner join с индексом по ключу и агрегацию.
+  - **Готово, когда** Результаты совпадают на фиксированном наборе данных, включая несколько записей в группе и ключ без пары при объединении.
+  - **Дополнительно** Проверить повторное использование стрима и вариант с фабрикой нового стрима.
+  - **Источники:**
+    - [Stream API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/package-summary.html) — основное чтение.
+    - [Collectors](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html) — справочно.
 
 - [ ] **День 11: Лямбды, функциональные интерфейсы и замыкания**
   - **Теория:** `Function`, `Supplier`, `Predicate`, `Consumer`, ссылки на методы. Лямбда захватывает только effectively final значения (в C# захватываются переменные). `Optional`: `map`, `flatMap`, `orElseGet`.
-  - **Практика:** Написать `compose` и `curry` для `Function`. Воспроизвести ошибку effectively final и обойти её тремя способами.
+  - **Практика:** Собрать композицию двух функций и проверить результат. Воспроизвести ошибку компиляции при переназначении захваченной переменной.
+  - **Готово, когда** Тест фиксирует порядок композиции, а короткий пример показывает ограничение effectively final.
+  - **Дополнительно** Реализовать `curry`.
+  - **Источники:**
+    - [Java Language Specification — Lambda Expressions](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27) — основное чтение.
+    - [Function](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html) — справочно.
 
 - [ ] **День 12: Потоки и модель памяти (JMM)**
   - **Теория:** `Thread`, `Runnable`, `synchronized`, `volatile`, happens-before. Гонки данных, deadlock. `ExecutorService` и пулы потоков.
-  - **Практика:** Счётчик с гонкой, затем исправление через `synchronized`, `AtomicInteger` и `LongAdder`. Воспроизвести deadlock двух замков и снять дамп через `jstack`.
+  - **Практика:** Запустить конкурирующие инкременты и исправить счётчик через `synchronized` или `AtomicInteger`.
+  - **Готово, когда** После завершения всех потоков исправленный счётчик выдаёт ожидаемое число.
+  - **Дополнительно** Сравнить варианты с `LongAdder` или найти учебный deadlock в дампе потоков.
+  - **Источники:**
+    - [Java Language Specification — Threads and Locks](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html) — основное чтение.
+    - [AtomicInteger](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html) — справочно.
 
 - [ ] **День 13: `CompletableFuture` и виртуальные потоки**
   - **Теория:** `CompletableFuture` против `Task`/`async-await`: `thenApply`, `thenCompose`, `allOf`, обработка ошибок. Виртуальные потоки (Project Loom): платформенные и виртуальные потоки, pinning. `ConcurrentHashMap`.
-  - **Практика:** Параллельно опросить три «сервиса» с таймаутом и fallback. Запустить 10 000 задач с `sleep` на пуле платформенных потоков и на виртуальных, сравнить время.
+  - **Практика:** Опросить три учебных сервиса через `CompletableFuture` с таймаутом и fallback для каждого вызова.
+  - **Готово, когда** При задержке одного вызова есть fallback для него и успешные ответы остальных.
+  - **Дополнительно** Сравнить платформенные и виртуальные потоки при одинаковой имитации блокирующего ввода-вывода.
+  - **Источники:**
+    - [CompletableFuture](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html) — основное чтение.
+    - [Oracle — Virtual Threads](https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html) — справочно.
 
 - [ ] **День 14: Итоговый проект первой фазы**
   - **Практика:** Консольное приложение «Task Tracker» с хранением в памяти: records, sealed-иерархия команд, Stream API, собственные исключения, чистая Java (без Spring, из библиотек только JUnit). Покрытие тестами основной логики. Оформить как модуль `02-task-tracker`.
+  - **Готово, когда** Можно создать задачу, поменять статус и отфильтровать список. Тест покрывает успешный и запрещённый переход.
 
 ---
 
@@ -135,14 +175,27 @@
 - [ ] **Дни 15–16: Gradle, IoC-контейнер и внедрение зависимостей**
   - **Теория:** Конфигурации Gradle (`implementation`, `compileOnly`, `runtimeOnly`, `annotationProcessor`). `ApplicationContext`, жизненный цикл бина, область видимости (по умолчанию singleton). Внедрение через конструктор. `@Configuration` и `@Bean`. Сравнение с DI в ASP.NET Core (`AddSingleton`/`AddScoped`/`AddTransient`).
   - **Практика:** Создать модуль `03-spring-basics` через start.spring.io. Описать сервисы с зависимостями, профили, `@ConfigurationProperties`. Создать контекст вручную без Boot и посмотреть порядок инициализации бинов.
+  - **Готово, когда** Настройка из выбранного профиля доходит до сервиса через типизированную конфигурацию.
+  - **Источники:**
+    - [Spring — IoC Container](https://docs.spring.io/spring-framework/reference/core/beans.html) — основное чтение.
+    - [Gradle — Dependency Configurations](https://docs.gradle.org/current/userguide/dependency_configurations.html) — справочно.
 
 - [ ] **Дни 17–18: REST-контроллеры, валидация и обработка ошибок**
   - **Теория:** `@RestController`, `@GetMapping`/`@PostMapping`, DTO на records, `ResponseEntity`. Bean Validation (`@Valid`, `@NotBlank`, `@Size`): аннотации срабатывают только при проверке валидатором. Jackson. Глобальный обработчик `@RestControllerAdvice` и формат `ProblemDetails` (RFC 9457).
   - **Практика:** CRUD для сущности `Task` в памяти. Единый формат ошибок с перечнем полей (его потом разберёт Zod-форма в React). Подключить OpenAPI (springdoc).
+  - **Готово, когда** Невалидный запрос возвращает согласованный статус и ошибку с именем поля, описанную в контракте.
+  - **Источники:**
+    - [Spring MVC — Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html) — основное чтение.
+    - [RFC 9457 — Problem Details](https://www.rfc-editor.org/rfc/rfc9457) — справочно.
 
 - [ ] **Дни 19–21: Прокси, AOP и `@Transactional`**
   - **Теория:** Как Spring оборачивает бины в прокси (JDK и CGLIB). AOP: аспекты, advice, pointcut. Автоконфигурация Boot (`@Conditional...`). Почему `@Transactional` не срабатывает при вызове метода внутри того же класса (self-invocation). Filter против Interceptor.
-  - **Практика:** Написать аспект, который логирует время выполнения методов с помощью своей аннотации. Воспроизвести баг self-invocation и исправить его.
+  - **Практика:** Определить границу операции из двух записей и ожидаемое состояние при сбое. На JDBC и локальном PostgreSQL воспроизвести частичное сохранение при self-invocation без внешней транзакции. Затем вызвать транзакционный сервисный метод через прокси и проверить результат.
+  - **Готово, когда** Интеграционный тест читает состояние за пределами транзакции сервиса и подтверждает откат первой записи при сбое второй.
+  - **Дополнительно** Добавить аспект для измерения длительности метода.
+  - **Источники:**
+    - [Spring — Using @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) — основное чтение.
+    - [Spring — Rolling Back a Declarative Transaction](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html) — справочно.
 
 ---
 
@@ -151,14 +204,26 @@
 - [ ] **Дни 22–24: JPA и Hibernate**
   - **Теория:** Жизненный цикл сущности, persistence context, dirty checking. `LAZY` против `EAGER`, проблема N+1, `@EntityGraph`, `JOIN FETCH`. Проекции в DTO. Сопоставление с EF Core (change tracker, `Include`, `AsNoTracking`).
   - **Практика:** PostgreSQL в Docker. Сущности `Project` и `Task` со связью один-ко-многим. Включить логирование SQL, воспроизвести N+1, исправить через fetch join.
+  - **Готово, когда** На фиксированных данных результат запроса прежний, а число SQL-запросов уменьшилось.
+  - **Источники:**
+    - [Hibernate — HQL и fetch joins](https://docs.hibernate.org/orm/current/querylanguage/html_single/Hibernate_Query_Language.html) — основное чтение.
+    - [PostgreSQL — EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html) — справочно.
 
 - [ ] **Дни 25–26: Spring Data, пагинация и миграции Flyway**
   - **Теория:** `JpaRepository`, derived-запросы, `@Query`, `Pageable` и `Sort`, `Specification`. Миграции Flyway (аналог EF Migrations): версионирование, почему нельзя править применённые миграции. Транзакции: propagation и isolation, оптимистичная блокировка `@Version` (аналог concurrency token).
   - **Практика:** Миграции `V1__...`, `V2__...`. Метод поиска с пагинацией, серверной сортировкой и фильтром. Конфликт версий двух параллельных обновлений и ответ `409`.
+  - **Готово, когда** Миграции поднимают чистую БД. Устаревшая версия даёт 409, а сохранённые данные соответствуют первому обновлению.
+  - **Источники:**
+    - [Spring Data JPA — Query Methods](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html) — основное чтение.
+    - [PostgreSQL — Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html) — справочно.
 
 - [ ] **Дни 27–28: Тестирование**
   - **Теория:** JUnit 5, Mockito, AssertJ. Срезовые тесты (`@WebMvcTest`, `@DataJpaTest`). Testcontainers вместо in-memory БД. Пирамида тестов.
   - **Практика:** Тесты сервиса с моками, тест контроллера (включая формат ошибок валидации), интеграционный тест репозитория на настоящем PostgreSQL через Testcontainers.
+  - **Готово, когда** Проверены правило сервиса, JSON ошибки поля и запрос репозитория на PostgreSQL.
+  - **Источники:**
+    - [Spring MVC — MockMvc](https://docs.spring.io/spring-framework/reference/testing/mockmvc.html) — основное чтение.
+    - [Testcontainers — PostgreSQL](https://java.testcontainers.org/modules/databases/postgres/) — справочно.
 
 ---
 
@@ -166,6 +231,7 @@
 
 - [ ] **Дни 29–35: Бэкенд для Enterprise Data Panel**
   - **Стек:** Java 25, Spring Boot, Spring Data JPA, PostgreSQL, Flyway, Bean Validation, springdoc, JUnit 5 + Testcontainers, Docker Compose.
+  - **План:** Три сквозных этапа с React и едиными критериями приёмки описаны в [общей инженерной карте](../engineering-roadmap.md#совместная-разработка-панели).
   - **Требования к функционалу:**
     - Список с серверной пагинацией, сортировкой и поиском (контракт согласован с таблицей в React).
     - Создание и редактирование с валидацией и ответами 400 в едином формате `ProblemDetails`.
@@ -174,6 +240,7 @@
     - Единая обработка ошибок 400/404/409/500 и настройка CORS для `react-app`.
     - OpenAPI-описание, из которого можно сгенерировать TypeScript-клиент.
     - Интеграционные тесты на Testcontainers, запуск всего окружения одной командой `docker compose up`.
+  - **Готово, когда** Все три этапа приняты по общему плану. API проходит интеграционные тесты на PostgreSQL, окружение запускается через Docker Compose.
 
 ---
 
@@ -184,14 +251,26 @@
 - [ ] **Дни 36–38: Профилирование и диагностика JVM**
   - **Теория:** Java Flight Recorder и Mission Control, heap dump и поиск утечек, логи GC. Настройка пула соединений (HikariCP). Типичные причины медленных запросов.
   - **Практика:** Создать искусственно медленный эндпоинт и утечку памяти. Найти узкие места через JFR и heap dump, исправить.
+  - **Готово, когда** Есть измерения до и после исправления и наблюдение, по которому нашли причину задержки.
+  - **Источники:**
+    - [Oracle — Troubleshooting Guide](https://docs.oracle.com/en/java/javase/25/troubleshoot/index.html) — основное чтение.
+    - [Справочник jcmd](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jcmd.html) — справочно.
 
 - [ ] **Дни 39–40: Кэширование**
   - **Теория:** Абстракция Spring Cache (`@Cacheable`, `@CacheEvict`), Caffeine (локальный кэш), Redis (распределённый). Инвалидация, TTL, cache stampede.
   - **Практика:** Закэшировать тяжёлый запрос справочника через Caffeine, затем перенести на Redis. Замерить выигрыш и проверить инвалидацию при записи.
+  - **Готово, когда** Повторный запрос показывает эффект кэша, а после записи клиент получает новое значение.
+  - **Источники:**
+    - [Spring — Cache Abstraction](https://docs.spring.io/spring-framework/reference/integration/cache.html) — основное чтение.
+    - [Redis — Key expiration](https://redis.io/docs/latest/commands/expire/) — справочно.
 
 - [ ] **Дни 41–42: Наблюдаемость**
   - **Теория:** Spring Boot Actuator, метрики (Micrometer), структурированные логи, корреляция запросов (trace id), health checks.
   - **Практика:** Подключить Actuator и Prometheus-формат метрик, добавить свою метрику и сквозной идентификатор запроса в логах.
+  - **Готово, когда** По идентификатору можно найти логи запроса, а метрики показывают задержку и долю ошибок.
+  - **Источники:**
+    - [Spring Boot — Metrics](https://docs.spring.io/spring-boot/reference/actuator/metrics.html) — основное чтение.
+    - [Micrometer — Concepts](https://docs.micrometer.io/micrometer/reference/concepts.html) — справочно.
 
 ---
 
@@ -200,10 +279,18 @@
 - [ ] **Дни 43–45: Spring Security**
   - **Теория:** Цепочка фильтров безопасности. Аутентификация и авторизация, JWT, OAuth2 Resource Server. CSRF и CORS. Сопоставление с ASP.NET Core Identity/JWT Bearer.
   - **Практика:** Защитить API токенами JWT, добавить роли и проверки прав на уровне методов. Связать с `react-app`: логин, хранение токена, обработка 401/403.
+  - **Готово, когда** Тесты различают отсутствие учётных данных, запрет для вошедшего пользователя и действие с разрешением.
+  - **Источники:**
+    - [Spring Security — OAuth2 Resource Server](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html) — основное чтение.
+    - [Spring Security — Method Security](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html) — справочно.
 
 - [ ] **Дни 46–48: Асинхронность и события**
   - **Теория:** `@Async`, события приложения, транзакционные слушатели. Идея Transactional Outbox. Обзор брокеров сообщений (Kafka/RabbitMQ), идемпотентность потребителей.
   - **Практика:** Публиковать доменное событие при создании задачи и обрабатывать его после коммита. Реализовать упрощённый outbox в таблице БД.
+  - **Готово, когда** Откат операции убирает запись outbox, а повторная обработка события даёт один наблюдаемый эффект.
+  - **Источники:**
+    - [Spring — Transaction-bound Events](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html) — основное чтение.
+    - [AWS — Transactional Outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) — справочно.
 
 - [ ] **Дни 49–50: Систематизация знаний и подготовка к интервью**
   - **Теория:** Повторение ключевых тем:
@@ -213,6 +300,7 @@
     - Spring: контейнер, прокси, `@Transactional`.
     - JPA: N+1, `LAZY`, оптимистичные блокировки.
     - Тестирование: срезы и Testcontainers.
+  - **Готово, когда** Разобраны конфликт обновлений и деградация запроса. Для каждого сценария есть объяснение и воспроизводимая проверка.
 
 ---
 
